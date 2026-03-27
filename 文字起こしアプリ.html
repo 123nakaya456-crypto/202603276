@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文字おこしアプリ</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4F46E5">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- List View (Home) -->
+    <div id="list-view" class="view active container">
+        <header>
+            <h1>文字おこしフォルダ 📁</h1>
+            <p>保存されたテキストデータ</p>
+        </header>
+
+        <main>
+            <div class="list-controls">
+                <button id="new-note-btn" class="btn primary">＋ 新規作成</button>
+            </div>
+            
+            <div id="notes-list" class="notes-grid">
+                <!-- Data populated dynamically -->
+            </div>
+            <div id="empty-state" class="empty-state hidden">
+                <p>まだフォルダがありません。「＋ 新規作成」からテキストを作成してください。</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Editor View (Transcription) -->
+    <div id="editor-view" class="view hidden container">
+        <header class="editor-header">
+            <button id="back-btn" class="btn outline small-btn">⬅️ 戻る</button>
+            <div class="title-container">
+                <input type="text" id="note-title-input" placeholder="タイトルを入力...">
+                <span id="note-datetime">作成日時: -</span>
+            </div>
+        </header>
+
+        <main>
+            <div class="controls">
+                <button id="start-btn" class="btn primary">録音開始</button>
+                <button id="stop-btn" class="btn danger" disabled>停止</button>
+                <button id="copy-btn" class="btn outline">全てコピー</button>
+                <button id="download-btn" class="btn outline">ダウンロード</button>
+                <button id="share-btn" class="btn outline">シェアする</button>
+                <button id="dark-mode-btn" class="btn outline" style="grid-column: span 2; margin-top: 0.5rem;">省電力録音 (スリープ防止)</button>
+            </div>
+            
+            <div class="status-indicator">
+                <canvas id="visualizer-canvas" width="45" height="30"></canvas>
+                <span id="status-text">待機中...</span>
+            </div>
+
+            <div id="folder-files-list" class="folder-files-grid">
+                <!-- Data populated dynamically -->
+            </div>
+
+            <div id="current-recording-wrapper" class="textarea-wrapper hidden">
+                <div class="recording-header">
+                    <span class="recording-dot"></span> 現在の録音
+                </div>
+                <textarea id="transcription-text" placeholder="ここに文字おこしされます..." spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off"></textarea>
+            </div>
+
+            <div class="bottom-controls" style="margin-top: 2rem; display: flex; flex-direction: column; gap: 1rem; align-items: center;">
+                <button id="merge-files-btn" class="btn outline" style="width: 100%; max-width: 400px; padding: 1rem;">🔗 全てのファイルを1つに繋げる</button>
+                <button id="delete-note-btn" class="btn outline danger" style="width: 100%; max-width: 400px; padding: 1rem;">🗑️ このフォルダを削除する</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Power Saving Dark Mode Overlay -->
+    <div id="dark-overlay" class="hidden">
+        <div class="dark-content">
+            <canvas id="dark-visualizer-canvas" width="75" height="50" style="margin: 0 auto 1rem;"></canvas>
+            <p class="dark-status" id="dark-status-text">待機中...</p>
+            <button id="exit-dark-btn" class="btn outline" style="margin-top: 2rem;">元の画面に戻る</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js')
+            .then(reg => console.log('SW registered!'))
+            .catch(err => console.error('SW registration failed: ', err));
+        });
+      }
+    </script>
+</body>
+</html>
